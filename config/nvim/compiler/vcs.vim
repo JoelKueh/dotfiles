@@ -1,38 +1,45 @@
 " Vim compiler file
-" Compiler:     Synopsys VCS (Verilog / SystemVerilog)
-" Usage:        :compiler vcs
+" Compiler: Synopsys VCS
 
 if exists("current_compiler")
   finish
 endif
 let current_compiler = "vcs"
 
+if exists(":CompilerSet") != 2
+  command -nargs=* CompilerSet setlocal <args>
+endif
+
 let s:cpo_save = &cpo
 set cpo-=C
 
-" Only set makeprg if explicitly overridden via g:vcs_makeprg
-if exists("g:vcs_makeprg")
-  let &l:makeprg = g:vcs_makeprg
+" Error level formats
+CompilerSet errorformat=%E%\\s%#Error-\[%.%\\+\]%\\s%\\+%m
+CompilerSet errorformat+=%C%m\"%f\"\\,%\\s%#%l%.%#
+CompilerSet errorformat+=%C%\\s%#%f\\,%\\s%#%l%.%#
+CompilerSet errorformat+=%C%\\s%\\+%l:\ %m\\,\ column\ %c
+CompilerSet errorformat+=%C%\\s%\\+%l:\ %m
+CompilerSet errorformat+=%C%m\"%f\"\\,%.%#
+CompilerSet errorformat+=%Z%p^
+CompilerSet errorformat+=%Z%\\s%#
+CompilerSet errorformat+=%C%m
+
+" Warning level formats
+if (!exists("g:verilog_efm_level") || g:verilog_efm_level != "error")
+  CompilerSet errorformat+=%WWarning-\[%.%\\+]\\$
+  CompilerSet errorformat+=%-WWarning-[LCA_FEATURES_ENABLED]\ Usage\ warning    "Ignore LCA enabled warning
+  CompilerSet errorformat+=%WWarning-\[%.%\\+\]\ %m
 endif
 
-" NOTE: Because we assign to &l:errorformat via single-quoted strings:
-"   - Commas in patterns are escaped once: \,
-"   - Spaces are NOT escaped
-"   - Regex items like \[ and \+ use single backslashes
-let s:efm = [
-      \ '%EError-\[%.%\+\] %m',
-      \ '%WWarning-\[%.%\+\] %m',
-      \ '%WWarning-\[%.%\+\]$',
-      \ '%ILint-\[%.%\+\] %m',
-      \ '%C%f\, %l',
-      \ '%C%\s%\+\"%f\"\, %l%.%#',
-      \ '%Z%p^',
-      \ '%Z',
-      \ '%C%\s%\+%m',
-      \ '%C%m',
-      \ ]
+" Lint level formats
+if (!exists("g:verilog_efm_level") || g:verilog_efm_level == "lint")
+  CompilerSet errorformat+=%I%tint-\[%.%\\+\]\ %m
+endif
 
-let &l:errorformat = join(s:efm, ',')
+" Load common errorformat configurations
+runtime compiler/verilog_common.vim
 
 let &cpo = s:cpo_save
 unlet s:cpo_save
+
+" vi: sw=2 sts=2:

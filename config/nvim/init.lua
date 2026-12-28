@@ -13,7 +13,8 @@ vim.pack.add({
     'https://github.com/mason-org/mason.nvim.git',        -- LSP installation utility
     'https://github.com/chomosuke/typst-preview.nvim.git',-- LSP installation utility
     'https://github.com/hrsh7th/nvim-cmp',                -- LSP autocompletion
-})
+    'https://github.com/vhda/verilog_systemverilog.vim',  -- Systemverilog support
+}, { load = true })
 
 local _ = require("utils")
 local _ = require("lsp")
@@ -40,7 +41,7 @@ vim.opt.colorcolumn = "100"
 vim.opt.guicursor = "a:block"
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
-vim.opt.expandtab = false
+vim.opt.expandtab = true
 vim.opt.runtimepath:prepend("/home/kuehn348/opt/share/nvim/runtime")
 vim.o.exrc = true
 
@@ -91,6 +92,20 @@ snacks.setup({
     rename = { enabled = true },
     words = { enabled = true },
 })
+
+-- vim.g.verilog_syntax_custom_uvm = 1
+-- vim.g.verilog_syntax_custom = { "uvm" }
+-- local sv_plugin = vim.fn.stdpath("data") .. "/site/pack/core/opt/verilog_systemverilog.vim"
+vim.filetype.add({
+  extension = {
+    v = "verilog_systemverilog",
+    vh = "verilog_systemverilog",
+    sv = "verilog_systemverilog",
+    svh = "verilog_systemverilog",
+  },
+})
+vim.g.verilog_indent_match_uvm = 1
+-- vim.opt.runtimepath:prepend(sv_plugin)
 
 ----------------------------------------------------------------------
 -- Keybinds

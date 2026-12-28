@@ -91,3 +91,7 @@ alias gl='git log --oneline --graph --decorate'
 alias h='history | grep'
 
 set -g fish_greeting
+
+# Qwen Code PATH block begin
+set -gx PATH '/home/joel/.local/bin' $PATH
+# Qwen Code PATH block end
