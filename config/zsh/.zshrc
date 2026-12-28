@@ -66,7 +66,13 @@ bindkey '^X' edit-command-line
 export MANPAGER="less -R --use-color -Dd+r -Du+b"
 export MANROFFOPT="-c"
 # Set default editor
-export EDITOR='gvim -v'
+if command -v nvim >/dev/null 2>&1; then
+  export EDITOR=nvim
+  export VISUAL=nvim
+elif command -v vim >/dev/null 2>&1; then
+  export EDITOR=vim
+  export VISUAL=vim
+fi
 alias vim="$EDITOR"
 alias vi="$EDITOR"
 alias v="$EDITOR"
